@@ -1,0 +1,4 @@
+Step 1 - Init Txn & Insert Gift Card Header - sp_initiate_user_recharge_transaction
+Step 2 - Validate Txn - sp_validate_user_recharge_transaction
+Step 3 - Update Gift Card Header with Status & Insert Gift Card Detail - sp_save_giftcardvoucher
+Step 4 - Update Txn & Update Gift Card Detail - Voucher & User Mapping - sp_update_user_recharge_transaction

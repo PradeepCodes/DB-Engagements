@@ -1,0 +1,21 @@
+--5. Gold Implementation - Auto Invest ** Prioirty****
+    
+    ---5.1 Investor Sync to SQL Server - Staging table - Completed
+    ---5.2 Staging table to Main table - Need a store procedure - Completed - sp_sync_autoinvestment_user
+    ---5.3 Stored produce to get all eligible customer to invest in gold, add a transaction entry with pending status - sp_get_autoinvestment_user
+    ---5.4 Stored procedure to validate the authenticity of the user and their investment amount - sp_validate_user_investment_transaction
+    ---5.5 stored proceudre to close the transaction - Cancelled (not valid), Success, Failed (PAN verficiation is not done)
+
+--5. Gold Implementation - Auto Invest - Credit Leasing rewards 
+
+--6. Investment History Proc (Gold, Silver, Mututal fund, FD)
+
+--7. Gold Implementation - One-Time (consider all options mututal fund, fixed deposit, silver)
+    
+    --Follow the same steps as we follow for other purchase (example gift card)
+
+--8. Gold Implementation -  recurring (consider all options mututal fund, fixed deposit, silver)
+    
+    --Follow the same steps as we follow for other purchase (example gift card)
+
+--9. BBPS Integration (similar to onboarding a vendor)

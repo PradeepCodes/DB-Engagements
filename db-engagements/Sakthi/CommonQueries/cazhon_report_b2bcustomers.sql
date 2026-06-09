@@ -1,0 +1,98 @@
+ALTER PROC dbo.sp_get_daily_b2bcustomers
+AS
+BEGIN
+
+SET NOCOUNT ON
+
+	--=CONCATENATE("SELECT '",A3,"','",B3,"' UNION ALL")
+	;WITH CTE_B2BCustomer (name, mobile_no)
+	AS
+	(
+		SELECT 'Ramesh' ,'9080464507' UNION ALL
+		SELECT 'Ramesh','9994823929' UNION ALL
+		SELECT 'Kavitha','7845671699' UNION ALL
+		SELECT 'Sriram','6381666834' UNION ALL
+		SELECT 'kader (JP Traders)','9677962250' UNION ALL
+		SELECT 'Vijaykumar','6382576445' UNION ALL
+		SELECT 'Hari','9442018807' UNION ALL
+		SELECT 'Baskar','8668089182' UNION ALL
+		SELECT '','9609972402' UNION ALL
+		SELECT 'Kavitha','7826868368' UNION ALL
+		SELECT '','7871278323' UNION ALL
+		SELECT 'Tamilarasu','9003499009' UNION ALL
+		SELECT 'Saravanan service ','8056789831' UNION ALL
+		SELECT 'Ayyan service','8220802077' UNION ALL
+		SELECT '','8754340376' UNION ALL
+		SELECT '','9047772244' UNION ALL
+		SELECT '','7358740002' UNION ALL
+		SELECT 'Ramesh','9994823929' UNION ALL
+		SELECT 'Jaisurya ','9952601851' UNION ALL
+		SELECT 'Ramraj','9952589409' UNION ALL
+		SELECT 'Kavitha','7904564536' UNION ALL
+		SELECT 'Lavanya','8637496150' UNION ALL
+		SELECT 'Devi xerox','9944372637' UNION ALL
+		SELECT 'Rajasekaran ','9244446000' UNION ALL
+		SELECT 'Venkatesh E - sevai','6381421415' UNION ALL
+		SELECT 'RR Mallika kadai ','8526876171' UNION ALL
+		SELECT 'PV Saravanan','9443630018' UNION ALL
+		SELECT 'Deva ','9578860278' UNION ALL
+		SELECT 'Aathimithra','9442001178' UNION ALL
+		SELECT 'UK NET CENTER','9677906836' UNION ALL
+		SELECT 'Venus.t','8870607707' UNION ALL
+		SELECT 'Raj','8838589877' UNION ALL
+		SELECT 'Thirupathi','9629963889' UNION ALL
+		SELECT 'Dhanapalan','9942633757' UNION ALL
+		SELECT 'Vasantham grocery','9942445272' UNION ALL
+		SELECT 'Seeetharaman','7548828757' UNION ALL
+		SELECT 'PACHCHIYAMMAN XEROX COMPUTERS','8883473475' UNION ALL
+		SELECT 'G R maligai kadai','9597399931' UNION ALL
+		SELECT 'Rajendran E','9524390528' UNION ALL
+		SELECT 'Rajendran E','8667750677' UNION ALL
+		SELECT 'Senniyagiri','Senniyagiri - User'
+	)
+
+	SELECT 
+		ROW_NUMBER() OVER (ORDER BY USR.createddatetime DESC, TMP.mobile_no) AS r_no
+		,CASE WHEN ISNULL(TMP.name,'') = '' THEN 'NA' ELSE TMP.name END as name, TMP.mobile_no
+		,CONVERT(VARCHAR(10),USR.createddatetime,103) as joined_date
+		,'' as esevai
+		,REC.total_recharge
+		,REC.last_recharged_on
+		,CONVERT(DECIMAL(18,2),ROUND(REC.avg_recharge_amt,2)) as avg_recharge_amt
+		,avg_recharge_per_day
+		,REC.today, REC.[today-1], REC.[today-2], REC.[today-3], REC.[today-4], REC.[today-5], REC.[today-6]
+		,REC.mtd, REC.qtd, REC.ytd
+	FROM CTE_B2BCustomer TMP 
+		INNER JOIN dbo.tbluser USR (NOLOCK)
+			ON USR.phone_number = TMP.mobile_no
+		OUTER APPLY
+		(
+			SELECT
+				COUNT(REC.recharge_id) as total_recharge
+				,CONVERT(VARCHAR(10),MIN(REC.createddatetime),103) as first_recharged_on
+				,ISNULL(CONVERT(VARCHAR(10),MAX(REC.createddatetime),103),'NA') as last_recharged_on
+				,ISNULL(AVG(recharge_amt),0) as avg_recharge_amt
+				,ISNULL(COUNT(recharge_id) / NULLIF(COUNT(DISTINCT CONVERT(DATE,REC.createddatetime)),0),0) as avg_recharge_per_day
+
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-6,GETDATE())) THEN 1 ELSE 0 END),0) as [today-6]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-5,GETDATE())) THEN 1 ELSE 0 END),0) as [today-5]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-4,GETDATE())) THEN 1 ELSE 0 END),0) as [today-4]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-3,GETDATE())) THEN 1 ELSE 0 END),0) as [today-3]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-2,GETDATE())) THEN 1 ELSE 0 END),0) as [today-2]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-1,GETDATE())) THEN 1 ELSE 0 END),0) as [today-1]
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) = CONVERT(DATE,DATEADD(DD,-6,GETDATE())) THEN 1 ELSE 0 END),0) as [today]
+
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) BETWEEN DATEADD(MM,DATEDIFF(MM,0,GETDATE()),0) AND CONVERT(DATE,GETDATE()) THEN 1 ELSE 0 END),0) as mtd
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) BETWEEN DATEADD(QQ,DATEDIFF(QQ,0,GETDATE()),0) AND CONVERT(DATE,GETDATE()) THEN 1 ELSE 0 END),0) as qtd
+				,ISNULL(SUM(CASE WHEN CONVERT(DATE,REC.createddatetime) BETWEEN DATEADD(YY,DATEDIFF(YY,0,GETDATE()),0) AND CONVERT(DATE,GETDATE()) THEN 1 ELSE 0 END),0) as ytd
+			FROM dbo.vw_tblrechargetransaction REC
+			WHERE REC.user_mobileno = TMP.mobile_no
+		)REC
+
+SET NOCOUNT OFF
+
+END
+GO
+
+EXEC dbo.sp_get_daily_b2bcustomers
+GO

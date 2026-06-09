@@ -1,0 +1,10 @@
+DTH, FASTag to Common Table Migration Plan & Steps
+
+- Test GiftCard functionality throughly in Common Table framework
+- Rename DTH & FASTag recharge txn table as "_Obsolete"
+- Add recharge_id_old in dbo.tbluserrechargetransaction table and move respective tables data to dbo.tbluserrechargetransaction
+- Do update in tblusertransaction.transaction_reference_id based on join with recharge_id_old (take tblusertransaction backup) -  Prepare script and have it ready
+- All DTH & FASTag respective stored procs should point to tbluserrechargetransaction table instead of tbldthrechargetransaction & tblfastagrechargetransaction - Prepare stored proc and have it ready
+- Reconcile sum(total) by user in dbo.tbldthrechargetransaction vs dbo.tbluserrechargetransaction etc..
+- Reconcile Sum(total) by user & transaction_type in dbo.tblusertransaction vs dbo.tblusertransaction_bkp
+
